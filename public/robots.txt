@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://foop.de5.net/sitemap.xml

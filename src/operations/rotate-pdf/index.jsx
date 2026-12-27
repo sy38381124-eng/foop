@@ -1,0 +1,107 @@
+import { useLanguage } from '../../i18n/context.js'
+import { useState, useMemo } from 'react'
+import Dropzone from '../../components/Dropzone.jsx'
+import Progress from '../../components/Progress.jsx'
+import Note from '../../components/Note.jsx'
+import Icon from '../../components/Icon.jsx'
+import DownloadButton from '../../components/DownloadButton.jsx'
+import { useJob } from '../../hooks/useJob.js'
+import { formatBytes, baseName, parsePageRanges } from '../../lib/format.js'
+import { rotatePdf } from './helpers.js'
+import { usePdfPageCount } from '../../hooks/usePdfPageCount.js'
+
+export default function RotatePdf() {
+  const { locale } = useLanguage()
+  const [file, setFile] = useState(null)
+  const [angle, setAngle] = useState(90)
+  const [range, setRange] = useState('')
+  const { running, progress, error, result, run, reset } = useJob()
+  const { pageCount } = usePdfPageCount(file)
+
+  // Range is optional here — empty means "all pages" and is valid. Only
+  // validate (and only show an error) once the user has typed something.
+  const rangeError = useMemo(() => {
+    if (!range.trim() || pageCount == null) return null
+    const groups = range.split(',').map((s) => s.trim()).filter(Boolean)
+    for (const g of groups) {
+      try {
+        const pages = parsePageRanges(g, pageCount)
+        if (!pages.length) return `"${g}" has no valid pages (document has ${pageCount}).`
+      } catch (err) {
+        return err.message
+      }
+    }
+    return null
+  }, [range, pageCount])
+
+  const pick = (files) => {
+    setFile(files[0])
+    reset()
+  }
+  const go = () =>
+    run((p) =>
+      rotatePdf(file, { angle: Number(angle), range }, p).then((blob) => ({
+        blob,
+        filename: `${baseName(file.name)}-rotated.pdf`,
+      })),
+    )
+
+  return (
+    <div className="space-y-6">
+      <Dropzone onFiles={pick} accept="application/pdf,.pdf" multiple={false} label="Drop a PDF here or click to browse" />
+
+      {file && (
+        <>
+          <div className="card flex items-center gap-3 p-3">
+            <Icon name="fileText" className="h-5 w-5 text-brand-600" />
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">{file.name}</span>
+          <span className="text-xs text-slate-400">{formatBytes(file.size)}{pageCount != null && (locale === 'zh' ? ` · 共 ${pageCount} 页` : ` · ${pageCount} page${pageCount === 1 ? '' : 's'}`)}</span>
+          </div>
+
+          <div className="card p-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="space-y-1">
+                <span className="field-label">{locale === 'zh' ? '旋转角度' : 'Rotate by'}</span>
+                <select
+                  className="field-input"
+                  value={angle}
+                  onChange={(e) => setAngle(e.target.value)}
+                >
+                  <option value={90}>{locale === 'zh' ? '顺时针 90°' : '90° clockwise'}</option>
+                  <option value={180}>180°</option>
+                  <option value={270}>{locale === 'zh' ? '270°（逆时针 90°）' : '270° (90° counter-clockwise)'}</option>
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="field-label">{locale === 'zh' ? '页码范围（可选）' : 'Pages (optional)'}</span>
+                <input
+                  className="field-input"
+                  placeholder={locale === 'zh' ? '全部页面 — 或如 1-3,5' : 'All pages — or e.g. 1-3,5'}
+                  value={range}
+                  onChange={(e) => setRange(e.target.value)}
+                  aria-invalid={!!rangeError}
+                />
+                {rangeError && <span className="block text-xs text-red-600 dark:text-red-400">{rangeError}</span>}
+              </label>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className="btn-primary" onClick={go} disabled={running || !!rangeError}>
+              <Icon name="rotate" className="h-4 w-4" />
+              {locale === 'zh' ? '旋转 PDF' : 'Rotate PDF'}
+            </button>
+            {result && <DownloadButton result={result} />}
+          </div>
+        </>
+      )}
+
+      {running && progress && <Progress value={progress.value} message={progress.message} />}
+      {error && (
+        <Note type="error" title={locale === 'zh' ? '旋转失败' : 'Rotate failed'}>
+          {error}
+        </Note>
+      )}
+    </div>
+  )
+}

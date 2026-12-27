@@ -1,0 +1,8 @@
+services:
+  Foop 文档坞:
+    build: .
+    image: Foop 文档坞:latest
+    container_name: Foop 文档坞
+    ports:
+      - "8791:80"
+    restart: unless-stopped

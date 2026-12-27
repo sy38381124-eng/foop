@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'none'"
+    />
+    <title>为什么会有 Foop 文档坞</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      :root {
+        --bg: #0b1018;
+        --panel: rgba(255, 255, 255, 0.03);
+        --line: rgba(255, 255, 255, 0.1);
+        --text: #e6ecf5;
+        --muted: #8ea0b6;
+        --mint: #6ee7a8;
+        --sky: #5ea9ff;
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--serif);
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+        position: relative;
+        min-height: 100vh;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(55% 45% at 12% -8%, rgba(110, 231, 168, 0.16), transparent 60%),
+          radial-gradient(55% 45% at 98% 0%, rgba(94, 169, 255, 0.14), transparent 58%);
+      }
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: 90%;
+        max-width: 60rem;
+        margin: 0 auto;
+        padding: 40px clamp(20px, 4vw, 56px) 96px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0 44px;
+        font-family: var(--sans);
+      }
+      .mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #0d141f;
+        border: 1px solid rgba(110, 231, 168, 0.35);
+        display: grid;
+        place-items: center;
+      }
+      .brand { font-weight: 600; letter-spacing: -0.01em; font-size: 18px; }
+      .brand b { color: var(--mint); font-weight: 600; }
+      .back {
+        margin-left: 12px;
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        text-decoration: none;
+        border: 1px solid var(--line);
+        padding: 7px 12px;
+        border-radius: 8px;
+      }
+      .back:hover { color: var(--mint); border-color: rgba(110, 231, 168, 0.4); }
+      .oscode-badge {
+        margin-left: auto;
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--sans);
+        font-size: 12px;
+        font-weight: 500;
+        text-decoration: none;
+        color: #7fe9ff;
+        background: rgba(0, 201, 255, 0.12);
+        border: 1px solid rgba(0, 201, 255, 0.4);
+        border-radius: 999px;
+        padding: 5px 10px;
+      }
+      .oscode-badge:hover { background: rgba(0, 201, 255, 0.2); }
+      .oscode-badge img { width: 16px; height: 16px; border-radius: 3px; display: block; }
+      .oscode-badge .spark { animation: spark-pulse 2s ease-in-out infinite; }
+      .oscode-badge .shine {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        pointer-events: none;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        animation: oscode-shine 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes oscode-shine {
+        0% { transform: translateX(-140%) skewX(-20deg); }
+        40%, 100% { transform: translateX(460%) skewX(-20deg); }
+      }
+      @keyframes spark-pulse {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .oscode-badge .shine, .oscode-badge .spark { animation: none; }
+      }
+      @media (max-width: 520px) {
+        .oscode-badge .label { display: none; }
+      }
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--mint);
+        margin: 0 0 16px;
+      }
+      h1 {
+        font-family: var(--sans);
+        font-weight: 640;
+        letter-spacing: -0.02em;
+        font-size: clamp(26px, 4.6vw, 36px);
+        line-height: 1.12;
+        margin: 0 0 28px;
+        text-wrap: balance;
+      }
+      p { margin: 0 0 20px; font-size: 17px; }
+      .lead { font-size: 18px; color: #f2f6fc; }
+      strong { color: #fff; font-weight: 600; }
+      em.mint { color: var(--mint); font-style: normal; }
+      .callout {
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.65;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--mint);
+        border-radius: 0 12px 12px 0;
+        padding: 18px 20px;
+        margin: 34px 0;
+        color: var(--muted);
+      }
+      .callout h2 {
+        margin: 0 0 10px;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--sky);
+        font-weight: 600;
+      }
+      .callout ol { margin: 0; padding-left: 20px; }
+      .callout li { margin: 6px 0; }
+      .callout code {
+        font-family: var(--mono);
+        font-size: 13px;
+        background: rgba(94, 169, 255, 0.12);
+        color: #bcd8ff;
+        padding: 1px 6px;
+        border-radius: 5px;
+      }
+      .sign { margin-top: 40px; }
+      .sign .name {
+        font-size: 30px;
+        font-style: italic;
+        color: #fff;
+        margin: 0;
+      }
+      .sign .role {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin: 6px 0 0;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid var(--line);
+        margin: 44px 0;
+      }
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--sans);
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        color: #04231a;
+        background: var(--mint);
+        padding: 11px 18px;
+        border-radius: 10px;
+      }
+      a.inline { color: var(--sky); text-decoration: none; border-bottom: 1px solid rgba(94, 169, 255, 0.4); }
+      a.inline:hover { color: #9cc7ff; }
+      @media (prefers-reduced-motion: no-preference) {
+        .wrap > * { animation: rise 0.6s ease backwards; }
+        .wrap > *:nth-child(2) { animation-delay: 0.05s; }
+        .wrap > *:nth-child(3) { animation-delay: 0.1s; }
+        @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <span class="mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M12 3 20 7 12 11 4 7 12 3Z" stroke="#6ee7a8" />
+            <path d="M4 12 12 16 20 12" stroke="#5ea9ff" />
+            <path d="M4 16.5 12 20.5 20 16.5" stroke="#6ee7a8" />
+          </svg>
+        </span>
+        <span class="brand">Dox<b>Dock</b></span>
+        <a class="oscode-badge" href="https://github.com/OSCode-Community" target="_blank" rel="noopener noreferrer" title="Foop 文档坞 由 OSCode 社区支持">
+          <img src="oscode.png" alt="" />
+          <span class="label">由 OSCode 支持</span>
+          <svg class="spark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2" /></svg>
+          <span class="shine" aria-hidden="true"></span>
+        </a>
+        <a class="back" href="./">← 返回应用</a>
+      </div>
+
+      <p class="eyebrow">我们的理念</p>
+      <h1>写给每一个在上传文件前曾犹豫过的人。</h1>
+
+      <p class="lead">
+        你一定经历过那一刻。手头有一份很重要的 PDF——可能是签好的合同、工资单、体检报告，或是护照照片。你只是想对它<em class="mint">做一点小处理</em>：合并几页、压缩一下体积，或者把里面的文字提取出来。于是你在网上搜了一个免费的在线转换工具，选好文件，正要点击上传时，却停住了。
+      </p>
+
+      <p>
+        文件到底传到了哪里？落在谁的服务器上？他们会保存多久？还有谁能看到？你一无所知，也没有人会告诉你。你那一瞬间的迟疑完全是合情合理的——说实话，这也正是我开发 Foop 文档坞 的全部原因。
+      </p>
+
+      <p>
+        于是我做了一个恰恰相反的工具。<strong>在 Foop 文档坞 中，你打开的任何文件都不会离开你的设备。</strong>没有上传，没有在云端某处等着接收你文档的服务器；不需要注册账号，没有追踪器，也没有在后台悄悄记录你操作的数据分析脚本。每一次转换都直接在你自己的浏览器里、用你自己的设备和处理器完成。文件在本地打开、处理、然后直接交还给你，全程零网络传输。
+      </p>
+
+      <p>
+        我不想让你只能选择<em class="mint">“相信”</em>我。市面上所有工具都要求你信任它们，但“信任”恰恰是你无法亲自核实的东西。所以，我把 Foop 文档坞 做成了一个<strong>可以被亲自验证</strong>的工具。
+      </p>
+
+      <div class="callout">
+        <h2>别轻信我，亲自验证。</h2>
+        <ol>
+          <li>打开浏览器的 <strong>Network（网络）</strong>面板并随意使用任意工具。你会看到所有请求都只发生在本地应用本身，绝不会发往任何外部服务器。</li>
+          <li>或者干脆直接断开 Wi-Fi，再刷新或继续使用。所有功能在离线状态下依然可以正常使用。</li>
+          <li>或者直接看源码。项目基于 MIT 协议完全开源，禁止对外发起网络请求的安全策略 <code>connect-src 'self'</code> 就明明白白地写在页面头部的安全策略里。</li>
+        </ol>
+      </div>
+
+      <p>
+        整个项目免费且开源，这也是刻意为之。隐私保护不应该成为付费会员才配享有的特权。一个会接触到你最私密文档的工具，理应允许你——或者任何比我更厉害的开发者——随时打开源码、阅读、审计、Fork 并自行部署运行。如果你不相信我的承诺，你应该有能力去<em class="mint">证伪它</em>。而我很笃定，你找不到破绽。
+      </p>
+
+      <p>
+        这就是全部的初衷。好用的工具不应该以牺牲你的隐私为代价。对你文件而言最安全的地方，就是此刻握在你自己手里的这台设备。任何对你数据做出承诺的软件，都应该让你亲自检验，而不是只让你盲目相信。
+      </p>
+
+      <p>
+        所以请放心使用它吧，甚至欢迎试着挑刺。告诉我哪里还不够好，或者提交 Pull Request 一起完善它。它现在既属于我，也同样属于你。
+      </p>
+
+      <div class="sign">
+        <p class="name">Mithun Srinivas</p>
+      </div>
+
+      <hr />
+
+      <a class="cta" href="./">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04231a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+        开始使用 Foop 文档坞
+      </a>
+      &nbsp;&nbsp;
+      <a class="inline" href="https://github.com/mithun-srinivas/DoxDock">在 GitHub 查看源码</a>
+    </div>
+  </body>
+</html> 
